@@ -54,4 +54,11 @@ kubectl apply -f .infrastructure/ingress/ingress.yml
 echo "Waiting for ToDo app..."
 kubectl wait --for=condition=Available deployment/todoapp -n mateapp --timeout=120s
 
-echo "Deployment complete."
+echo "Finding a ToDo app pod..."
+POD_NAME=$(kubectl get pods -n mateapp -l app=todoapp -o jsonpath='{.items[0].metadata.name}')
+echo "Pod: $POD_NAME"
+
+echo "Listing secrets from inside the pod..."
+kubectl exec -n mateapp "$POD_NAME" -- sh -c 'curl -s --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt https://kubernetes.default.svc/api/v1/namespaces/mateapp/secrets -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"'
+
+echo "Deployment and validation complete."
